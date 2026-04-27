@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Swift E-Comm Admin - DEMO</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #1B3A52; --navy-light: #2C4F6B; --navy-dark: #0F2536;
+      --teal: #3EAFA8; --teal-dark: #2D8B86; --teal-light: #E8F6F5;
+      --orange: #E17055;
+      --white: #FFFFFF; --off-white: #F7F9FC; --gray-50: #F8FAFC;
+      --text: #1A2940; --muted: #64748B; --border: #E2E8F0;
+      --success: #10B981; --warning: #F59E0B; --danger: #EF4444; --info: #3B82F6;
+      --shadow: 0 4px 24px rgba(27,58,82,.08);
+      --shadow-lg: 0 12px 40px rgba(27,58,82,.12);
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --sidebar-w: 260px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); color: var(--text); background: var(--gray-50); line-height: 1.5; font-size: 14px; }
+    h1,h2,h3,h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+    a { text-decoration: none; color: inherit; }
+    button, input, textarea, select { font-family: var(--font-body); font-size: 14px; }
+    input, textarea, select { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--white); outline: none; transition: all .2s; }
+    input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(62,175,168,.1); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; transition: all .2s; font-family: var(--font-display); font-size: 14px; }
+    .btn-primary { background: var(--teal); color: white; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-navy { background: var(--navy); color: white; }
+    .btn-navy:hover { background: var(--navy-light); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #DC2626; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* DEMO BANNER */
+    .demo-banner {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: linear-gradient(90deg, #F59E0B, #EF4444);
+      color: white; padding: 8px 20px; text-align: center;
+      font-size: 13px; font-weight: 600; z-index: 9999;
+      letter-spacing: .03em;
+    }
+    .demo-banner button {
+      background: rgba(255,255,255,.25); border: none; color: white;
+      padding: 4px 12px; border-radius: 4px; cursor: pointer; margin-left: 12px;
+      font-size: 12px; font-weight: 700;
+    }
+    .demo-banner button:hover { background: rgba(255,255,255,.4); }
+
+    /* LOGIN PAGE */
+    .login-screen { 
+      min-height: 100vh; padding-top: 40px;
+      display: flex; align-items: center; justify-content: center; 
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      padding: 20px; position: relative; overflow: hidden;
+    }
+    .login-screen::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 800px 600px at 30% 50%, rgba(62,175,168,.15), transparent 60%);
+    }
+    .login-box {
+      background: white; border-radius: var(--radius-lg); padding: 48px 40px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.3);
+      position: relative; z-index: 2;
+    }
+    .login-logo { text-align: center; margin-bottom: 32px; }
+    .login-logo .logo-icon {
+      width: 64px; height: 64px; background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      border-radius: 16px; margin: 0 auto 16px; 
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; box-shadow: 0 12px 32px rgba(62,175,168,.4);
+    }
+    .login-logo h1 { font-size: 24px; color: var(--navy); margin-bottom: 4px; }
+    .login-logo p { font-size: 13px; color: var(--muted); letter-spacing: .05em; }
+    .login-form .form-group { margin-bottom: 18px; }
+    .login-form .btn-primary { width: 100%; justify-content: center; padding: 13px; font-size: 15px; margin-top: 10px; }
+    .login-help { text-align: center; margin-top: 24px; font-size: 13px; color: var(--muted); }
+
+    .demo-creds {
+      background: linear-gradient(135deg, var(--teal-light), #FEF3C7);
+      border: 2px dashed var(--teal); border-radius: var(--radius-sm);
+      padding: 14px; margin-bottom: 18px; text-align: center;
+    }
+    .demo-creds h4 { font-size: 12px; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+    .demo-creds p { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+    .demo-creds code { background: white; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-weight: 700; color: var(--teal-dark); }
+
+    /* MAIN LAYOUT */
+    .admin-container { display: none; min-height: 100vh; padding-top: 40px; }
+    .admin-container.active { display: block; }
+
+    .sidebar {
+      position: fixed; top: 40px; left: 0; bottom: 0;
+      width: var(--sidebar-w); background: var(--navy);
+      display: flex; flex-direction: column;
+      z-index: 100; transition: transform .3s;
+    }
+    .sidebar-header { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .sidebar-logo { display: flex; align-items: center; gap: 12px; color: white; }
+    .sidebar-logo-icon { 
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      border-radius: 10px; display: flex; align-items: center; justify-content: center; 
+      font-size: 18px;
+    }
+    .sidebar-logo h2 { font-size: 16px; line-height: 1.2; }
+    .sidebar-logo p { font-size: 11px; color: rgba(255,255,255,.5); letter-spacing: .05em; }
+
+    .sidebar-nav { flex: 1; padding: 20px 12px; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; color: rgba(255,255,255,.7);
+      border-radius: var(--radius-sm); cursor: pointer; margin-bottom: 4px;
+      transition: all .2s; font-weight: 500; font-size: 14px;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.05); color: white; }
+    .nav-item.active { background: var(--teal); color: white; box-shadow: 0 4px 14px rgba(62,175,168,.3); }
+    .nav-item .nav-icon { font-size: 18px; }
+    .nav-badge { 
+      margin-left: auto; background: var(--orange); color: white; 
+      padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; 
+    }
+
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,.1); }
+    .user-card { 
+      display: flex; align-items: center; gap: 10px; padding: 10px;
+      background: rgba(255,255,255,.05); border-radius: var(--radius-sm);
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--orange));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 14px;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-info .uname { color: white; font-size: 13px; font-weight: 600; }
+    .user-info .urole { color: rgba(255,255,255,.5); font-size: 11px; }
+    .logout-btn { background: none; border: none; color: rgba(255,255,255,.5); cursor: pointer; font-size: 18px; padding: 4px; }
+    .logout-btn:hover { color: var(--danger); }
+
+    .main-content {
+      margin-left: var(--sidebar-w); min-height: 100vh; background: var(--gray-50);
+    }
+    .top-bar {
+      background: white; border-bottom: 1px solid var(--border);
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 40px; z-index: 50;
+    }
+    .top-bar h1 { font-size: 20px; color: var(--navy); }
+    .top-bar-actions { display: flex; align-items: center; gap: 12px; }
+    .refresh-info { font-size: 12px; color: var(--muted); }
+    .refresh-info.live::before { content: '●'; color: var(--success); margin-right: 4px; animation: pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+    .icon-btn { 
+      width: 38px; height: 38px; background: var(--gray-50); border: 1px solid var(--border); 
+      border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; 
+      font-size: 16px; transition: all .2s; position: relative;
+    }
+    .icon-btn:hover { background: var(--teal-light); border-color: var(--teal); }
+
+    .mobile-menu-btn {
+      display: none; background: none; border: none; cursor: pointer;
+      width: 36px; height: 36px; align-items: center; justify-content: center;
+      font-size: 22px; color: var(--navy);
+    }
+
+    .page-content { padding: 28px; }
+
+    /* DASHBOARD STATS */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white; border-radius: var(--radius-md); padding: 20px;
+      border: 1px solid var(--border); transition: all .2s;
+      position: relative; overflow: hidden;
+    }
+    .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+      background: var(--teal);
+    }
+    .stat-card.warning::before { background: var(--warning); }
+    .stat-card.success::before { background: var(--success); }
+    .stat-card.info::before { background: var(--info); }
+    .stat-card.danger::before { background: var(--danger); }
+    .stat-card .stat-label { 
+      font-size: 12px; text-transform: uppercase; color: var(--muted); 
+      letter-spacing: .08em; font-weight: 600; margin-bottom: 8px;
+    }
+    .stat-card .stat-value {
+      font-family: var(--font-display); font-size: 28px; font-weight: 800; 
+      color: var(--navy); line-height: 1;
+    }
+    .stat-card .stat-meta { 
+      font-size: 12px; color: var(--muted); margin-top: 6px;
+    }
+    .stat-card .stat-icon-wrap {
+      position: absolute; top: 16px; right: 16px;
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--teal-light); color: var(--teal);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .chart-card { background: white; border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--border); }
+    .chart-card h3 { font-size: 16px; color: var(--navy); margin-bottom: 20px; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding: 10px 0; }
+    .chart-bar { 
+      flex: 1; background: linear-gradient(to top, var(--teal), var(--teal-dark)); 
+      border-radius: 6px 6px 0 0; position: relative; min-height: 4px;
+      transition: all .3s; cursor: pointer;
+    }
+    .chart-bar:hover { opacity: 0.85; }
+    .chart-bar .bar-tooltip {
+      position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-8px);
+      background: var(--navy); color: white; padding: 6px 10px; border-radius: 6px;
+      font-size: 11px; white-space: nowrap; opacity: 0; transition: opacity .2s;
+      pointer-events: none;
+    }
+    .chart-bar:hover .bar-tooltip { opacity: 1; }
+    .chart-labels { display: flex; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .chart-labels span { flex: 1; text-align: center; }
+
+    .status-list { display: flex; flex-direction: column; gap: 12px; }
+    .status-item { display: flex; align-items: center; gap: 12px; }
+    .status-info { flex: 1; }
+    .status-info .sname { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .status-info .scount { font-size: 18px; font-weight: 800; font-family: var(--font-display); color: var(--navy); }
+    .status-bar-wrap { width: 100%; height: 6px; background: var(--off-white); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+    .status-bar { height: 100%; transition: width .5s; border-radius: 3px; }
+
+    .list-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .list-card { background: white; border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--border); }
+    .list-card h3 { font-size: 16px; color: var(--navy); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .list-card h3 a { font-size: 12px; color: var(--teal); font-weight: 600; cursor: pointer; }
+    .list-row { 
+      padding: 12px 0; border-bottom: 1px solid var(--border); 
+      display: flex; align-items: center; gap: 12px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row .row-info { flex: 1; min-width: 0; }
+    .list-row .row-name { font-size: 14px; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-row .row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .list-row .row-amount { font-weight: 700; color: var(--navy); font-family: var(--font-display); }
+
+    .badge-pill { 
+      padding: 3px 10px; border-radius: 100px; font-size: 11px; 
+      font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-confirmed { background: #DBEAFE; color: #1E40AF; }
+    .badge-shipped { background: #E9D5FF; color: #6B21A8; }
+    .badge-delivered { background: #D1FAE5; color: #065F46; }
+    .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+    .badge-new { background: #DBEAFE; color: #1E40AF; }
+    .badge-contacted { background: #FEF3C7; color: #92400E; }
+    .badge-converted { background: #D1FAE5; color: #065F46; }
+    .badge-closed { background: #F1F5F9; color: #475569; }
+    .badge-active { background: #D1FAE5; color: #065F46; }
+    .badge-inactive { background: #FEE2E2; color: #991B1B; }
+
+    .filters-bar { 
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; 
+      margin-bottom: 20px; padding: 16px; background: white; 
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .filters-bar input, .filters-bar select { width: auto; min-width: 200px; }
+    .search-input { flex: 1; min-width: 250px !important; }
+
+    .data-table { background: white; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--off-white); }
+    th { 
+      padding: 12px 16px; text-align: left; font-size: 12px; 
+      font-weight: 700; color: var(--muted); text-transform: uppercase; 
+      letter-spacing: .05em; white-space: nowrap; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background .15s; cursor: pointer; }
+    tbody tr:hover { background: var(--off-white); }
+    .order-num { font-family: var(--font-display); font-weight: 700; color: var(--navy); }
+    .table-amount { font-weight: 700; font-family: var(--font-display); color: var(--navy); }
+
+    .empty-state { padding: 60px 20px; text-align: center; color: var(--muted); }
+    .empty-state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+
+    .products-grid-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .admin-product-card { background: white; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); transition: all .2s; }
+    .admin-product-card:hover { box-shadow: var(--shadow); }
+    .admin-product-card.inactive { opacity: 0.6; }
+    .apc-img { aspect-ratio: 1; background: var(--off-white); position: relative; overflow: hidden; }
+    .apc-img img { width: 100%; height: 100%; object-fit: cover; }
+    .apc-status { position: absolute; top: 10px; right: 10px; }
+    .apc-info { padding: 16px; }
+    .apc-cat { font-size: 11px; text-transform: uppercase; color: var(--teal); font-weight: 700; letter-spacing: .05em; margin-bottom: 4px; }
+    .apc-name { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 8px; line-height: 1.3; }
+    .apc-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .apc-price { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--navy); }
+    .apc-stock { font-size: 12px; color: var(--muted); }
+    .apc-stock.low { color: var(--danger); font-weight: 600; }
+    .apc-actions { display: flex; gap: 6px; padding: 0 16px 16px; }
+    .apc-actions .btn { flex: 1; justify-content: center; padding: 7px 10px; font-size: 12px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      z-index: 1000; display: none; align-items: center; justify-content: center;
+      padding: 20px; backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: var(--radius-md);
+      width: 100%; max-width: 700px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .modal-large { max-width: 900px; }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 18px; color: var(--navy); }
+    .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .modal-close:hover { color: var(--navy); }
+    .modal-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; background: var(--off-white); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 14px; }
+
+    .order-detail-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+    .detail-section { margin-bottom: 20px; }
+    .detail-section h4 { font-size: 13px; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; margin-bottom: 8px; font-weight: 700; }
+    .detail-section p { font-size: 14px; color: var(--text); line-height: 1.6; }
+    .order-items-list { background: var(--off-white); border-radius: var(--radius-sm); padding: 12px; }
+    .order-item-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .order-item-row:last-child { border-bottom: none; }
+    .order-item-row img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+    .order-item-row .iname { flex: 1; font-size: 13px; font-weight: 600; }
+    .order-item-row .iqty { color: var(--muted); font-size: 12px; }
+    .order-item-row .iprice { font-family: var(--font-display); font-weight: 700; color: var(--navy); }
+    .total-row { padding-top: 8px; border-top: 2px solid var(--navy); margin-top: 8px; font-size: 16px; font-weight: 800; }
+
+    .status-history { background: var(--off-white); border-radius: var(--radius-sm); padding: 12px; max-height: 200px; overflow-y: auto; }
+    .history-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .htime { color: var(--muted); margin-bottom: 2px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--navy); color: white; padding: 14px 20px;
+      border-radius: var(--radius-sm); font-size: 14px;
+      display: flex; align-items: center; gap: 10px;
+      z-index: 9999; transform: translateY(120px); opacity: 0;
+      transition: all .3s; box-shadow: 0 8px 32px rgba(0,0,0,.2);
+      max-width: 400px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    .toast.warning { background: var(--warning); }
+
+    @media (max-width: 968px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .list-grid { grid-template-columns: 1fr; }
+      .order-detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .mobile-menu-btn { display: flex; }
+      .page-content { padding: 16px; }
+      .top-bar { padding: 12px 16px; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+      .stat-card .stat-value { font-size: 22px; }
+      .filters-bar { flex-direction: column; align-items: stretch; }
+      .filters-bar input, .filters-bar select, .search-input { min-width: 100% !important; width: 100% !important; }
+      .modal { max-height: 95vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DEMO BANNER -->
+  <div class="demo-banner">
+    🎮 DEMO MODE — All data is fake. Try clicking around!
+    <button onclick="showDemoInfo()">ℹ️ What can I do?</button>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo-icon">🚀</div>
+        <h1>Swift E-Comm Admin</h1>
+        <p>DELIVERING TOMORROW, TODAY</p>
+      </div>
+      <div class="demo-creds">
+        <h4>🎮 Demo Credentials (auto-filled)</h4>
+        <p>Email: <code>demo@swiftecomm.com</code></p>
+        <p>Password: <code>demo1234</code></p>
+      </div>
+      <form class="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" required value="demo@swiftecomm.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" required value="demo1234" />
+        </div>
+        <button type="submit" class="btn btn-primary">🔐 Sign In</button>
+      </form>
+      <p class="login-help">Demo mode — no real authentication</p>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN APP -->
+  <div class="admin-container" id="admin-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">🚀</div>
+          <div>
+            <h2>Swift Admin</h2>
+            <p>E-COMM PORTAL</p>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="navigateTo('dashboard', this)">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('orders', this)">
+          <span class="nav-icon">📦</span><span>Orders</span>
+          <span class="nav-badge">5</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('products', this)">
+          <span class="nav-icon">🛍️</span><span>Products</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('contacts', this)">
+          <span class="nav-icon">📞</span><span>Contacts</span>
+          <span class="nav-badge">3</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('newsletter', this)">
+          <span class="nav-icon">📧</span><span>Newsletter</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar">M</div>
+          <div class="user-info">
+            <div class="uname">Muhammad Jan</div>
+            <div class="urole">Administrator</div>
+          </div>
+          <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div class="top-bar-actions">
+          <span class="refresh-info live">Live</span>
+          <button class="icon-btn" onclick="refreshData()" title="Refresh">🔄</button>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div id="page-dashboard" class="page-section"></div>
+        <div id="page-orders" class="page-section" style="display:none">
+          <div class="filters-bar">
+            <input type="text" class="search-input" id="orders-search" placeholder="🔍 Search by order #, email, or name..." oninput="renderOrders()" />
+            <select id="orders-filter" onchange="renderOrders()">
+              <option value="all">All Statuses</option>
+              <option value="pending">⏳ Pending</option>
+              <option value="confirmed">✅ Confirmed</option>
+              <option value="shipped">🚚 Shipped</option>
+              <option value="delivered">📦 Delivered</option>
+              <option value="cancelled">❌ Cancelled</option>
+            </select>
+          </div>
+          <div id="orders-content"></div>
+        </div>
+        <div id="page-products" class="page-section" style="display:none">
+          <div class="filters-bar">
+            <input type="text" class="search-input" id="products-search" placeholder="🔍 Search products..." oninput="renderProducts()" />
+            <select id="products-filter" onchange="renderProducts()">
+              <option value="all">All Categories</option>
+              <option value="boxes">📦 Boxes</option>
+              <option value="mailers">✉️ Mailers</option>
+              <option value="tape">🎯 Tape & Labels</option>
+              <option value="protection">🛡️ Protection</option>
+            </select>
+            <select id="products-status-filter" onchange="renderProducts()">
+              <option value="all">All Products</option>
+              <option value="true">Active Only</option>
+              <option value="false">Inactive Only</option>
+            </select>
+            <button class="btn btn-primary" onclick="openProductModal()">➕ Add Product</button>
+          </div>
+          <div id="products-content"></div>
+        </div>
+        <div id="page-contacts" class="page-section" style="display:none">
+          <div class="filters-bar">
+            <input type="text" class="search-input" id="contacts-search" placeholder="🔍 Search contacts..." oninput="renderContacts()" />
+            <select id="contacts-filter" onchange="renderContacts()">
+              <option value="all">All Statuses</option>
+              <option value="new">🆕 New</option>
+              <option value="contacted">📞 Contacted</option>
+              <option value="converted">✅ Converted</option>
+              <option value="closed">🔒 Closed</option>
+            </select>
+          </div>
+          <div id="contacts-content"></div>
+        </div>
+        <div id="page-newsletter" class="page-section" style="display:none">
+          <div id="newsletter-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER DETAIL MODAL -->
+  <div class="modal-overlay" id="order-modal" onclick="if(event.target===this)closeModal('order-modal')">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2 id="order-modal-title">Order Details</h2>
+        <button class="modal-close" onclick="closeModal('order-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="order-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal-overlay" id="product-modal" onclick="if(event.target===this)closeModal('product-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Add Product</h2>
+        <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form" onsubmit="handleProductSubmit(event)">
+          <input type="hidden" id="prod-id" />
+          <div class="form-group"><label>Product Name *</label><input type="text" id="prod-name" required /></div>
+          <div class="form-group"><label>Description</label><textarea id="prod-desc" rows="3"></textarea></div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Price ($) *</label><input type="number" id="prod-price" step="0.01" min="0" required /></div>
+            <div class="form-group"><label>Old Price ($)</label><input type="number" id="prod-oldprice" step="0.01" min="0" /></div>
+            <div class="form-group"><label>Stock *</label><input type="number" id="prod-stock" min="0" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="prod-category" required>
+                <option value="">Select...</option>
+                <option value="boxes">📦 Boxes</option>
+                <option value="mailers">✉️ Mailers</option>
+                <option value="tape">🎯 Tape & Labels</option>
+                <option value="protection">🛡️ Protection</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Badge Type</label>
+              <select id="prod-badge">
+                <option value="">None</option>
+                <option value="new-badge">New</option>
+                <option value="sale">Sale</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Badge Text</label><input type="text" id="prod-badgetext" /></div>
+          <div class="form-group"><label>Image URL *</label><input type="url" id="prod-image" required /></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Active</label>
+              <select id="prod-active">
+                <option value="true">✅ Yes</option>
+                <option value="false">⛔ No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Featured</label>
+              <select id="prod-featured">
+                <option value="false">No</option>
+                <option value="true">⭐ Yes</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('product-modal')">Cancel</button>
+        <button class="btn btn-danger" id="prod-delete-btn" onclick="deleteProduct()" style="display:none">🗑️ Delete</button>
+        <button class="btn btn-primary" onclick="document.getElementById('product-form').requestSubmit()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-overlay" id="contact-modal" onclick="if(event.target===this)closeModal('contact-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Contact Details</h2>
+        <button class="modal-close" onclick="closeModal('contact-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="contact-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       FAKE DATA
+    ============================================================ */
+    let orders = [
+      { _id: '1', orderNumber: 'SE-1745672345-001', customerEmail: 'sarah.johnson@gmail.com', customerPhone: '+1 (555) 234-5678', shippingAddress: { name: 'Sarah Johnson', street: '123 Maple Avenue', city: 'San Francisco', state: 'CA', zip: '94102', country: 'United States' }, items: [{ name: 'Heavy-Duty Corrugated Shipping Box 12×10×8"', price: 34.99, quantity: 2, image: 'https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=400&auto=format&fit=crop&q=80' }, { name: 'Industrial Packing Tape 2" × 110 Yds', price: 24.99, quantity: 1, image: 'https://images.unsplash.com/photo-1635405446898-1ac0b2b63f0a?w=400&auto=format&fit=crop&q=80' }], subtotal: 94.97, shipping: 0, tax: 7.60, total: 102.57, status: 'pending', paymentStatus: 'pending', createdAt: new Date(Date.now() - 1000*60*30).toISOString(), notes: 'Please ship as soon as possible. Time-sensitive!', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*30).toISOString(), note: 'Order placed' }] },
+      { _id: '2', orderNumber: 'SE-1745672345-002', customerEmail: 'mike.davis@yahoo.com', customerPhone: '+1 (555) 345-6789', shippingAddress: { name: 'Mike Davis', street: '456 Oak Street', city: 'New York', state: 'NY', zip: '10001', country: 'United States' }, items: [{ name: 'Poly Bubble Mailers 6×9" — Pack of 50', price: 19.99, quantity: 3, image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=400&auto=format&fit=crop&q=80' }], subtotal: 59.97, shipping: 0, tax: 4.80, total: 64.77, status: 'pending', paymentStatus: 'pending', createdAt: new Date(Date.now() - 1000*60*60*2).toISOString(), notes: '', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*60*2).toISOString(), note: 'Order placed' }] },
+      { _id: '3', orderNumber: 'SE-1745672345-003', customerEmail: 'lisa.chen@outlook.com', customerPhone: '+1 (555) 456-7890', shippingAddress: { name: 'Lisa Chen', street: '789 Pine Road', city: 'Austin', state: 'TX', zip: '78701', country: 'United States' }, items: [{ name: 'Large Bubble Wrap Roll 12" × 100 Ft', price: 21.99, quantity: 5, image: 'https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=400&auto=format&fit=crop&q=80' }], subtotal: 109.95, shipping: 0, tax: 8.80, total: 118.75, status: 'confirmed', paymentStatus: 'paid', createdAt: new Date(Date.now() - 1000*60*60*5).toISOString(), confirmedAt: new Date(Date.now() - 1000*60*60*4).toISOString(), notes: '', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*60*5).toISOString(), note: 'Order placed' }, { status: 'confirmed', changedAt: new Date(Date.now() - 1000*60*60*4).toISOString(), note: 'Payment confirmed' }] },
+      { _id: '4', orderNumber: 'SE-1745672345-004', customerEmail: 'james.wilson@gmail.com', customerPhone: '+1 (555) 567-8901', shippingAddress: { name: 'James Wilson', street: '321 Elm Drive', city: 'Seattle', state: 'WA', zip: '98101', country: 'United States' }, items: [{ name: 'Flat-Rate Priority Shipping Boxes', price: 39.99, quantity: 2, image: 'https://images.unsplash.com/photo-1586528116022-aeda1700e5b3?w=400&auto=format&fit=crop&q=80' }, { name: 'Thermal Shipping Labels 4×6" — 500 Count', price: 16.99, quantity: 1, image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&auto=format&fit=crop&q=80' }], subtotal: 96.97, shipping: 0, tax: 7.76, total: 104.73, status: 'shipped', paymentStatus: 'paid', trackingNumber: '1Z999AA10123456784', createdAt: new Date(Date.now() - 1000*60*60*24).toISOString(), shippedAt: new Date(Date.now() - 1000*60*60*12).toISOString(), notes: 'Gift wrap if possible', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*60*24).toISOString(), note: 'Order placed' }, { status: 'confirmed', changedAt: new Date(Date.now() - 1000*60*60*22).toISOString(), note: 'Confirmed' }, { status: 'shipped', changedAt: new Date(Date.now() - 1000*60*60*12).toISOString(), note: 'Shipped via UPS - 1Z999AA10123456784' }] },
+      { _id: '5', orderNumber: 'SE-1745672345-005', customerEmail: 'emily.brown@gmail.com', customerPhone: '+1 (555) 678-9012', shippingAddress: { name: 'Emily Brown', street: '555 Cedar Lane', city: 'Miami', state: 'FL', zip: '33101', country: 'United States' }, items: [{ name: 'Kraft Padded Mailers 9.5×14.5"', price: 27.99, quantity: 4, image: 'https://images.unsplash.com/photo-1595246140961-2ebe9ab1cdb3?w=400&auto=format&fit=crop&q=80' }], subtotal: 111.96, shipping: 0, tax: 8.96, total: 120.92, status: 'delivered', paymentStatus: 'paid', trackingNumber: '1Z999AA10123456785', createdAt: new Date(Date.now() - 1000*60*60*24*3).toISOString(), deliveredAt: new Date(Date.now() - 1000*60*60*24).toISOString(), notes: '', statusHistory: [{ status: 'delivered', changedAt: new Date(Date.now() - 1000*60*60*24).toISOString(), note: 'Delivered to customer' }] },
+      { _id: '6', orderNumber: 'SE-1745672345-006', customerEmail: 'robert.taylor@gmail.com', customerPhone: '+1 (555) 789-0123', shippingAddress: { name: 'Robert Taylor', street: '987 Birch Way', city: 'Chicago', state: 'IL', zip: '60601', country: 'United States' }, items: [{ name: 'Foam Packing Peanuts 14 Cu Ft Bag', price: 26.99, quantity: 2, image: 'https://images.unsplash.com/photo-1607083204963-cb94a4bb527c?w=400&auto=format&fit=crop&q=80' }], subtotal: 53.98, shipping: 9.99, tax: 4.32, total: 68.29, status: 'cancelled', paymentStatus: 'refunded', cancelReason: 'Customer requested cancellation - changed mind', createdAt: new Date(Date.now() - 1000*60*60*24*2).toISOString(), cancelledAt: new Date(Date.now() - 1000*60*60*20).toISOString(), notes: '', statusHistory: [{ status: 'cancelled', changedAt: new Date(Date.now() - 1000*60*60*20).toISOString(), note: 'Customer requested cancellation' }] },
+      { _id: '7', orderNumber: 'SE-1745672345-007', customerEmail: 'jennifer.white@gmail.com', customerPhone: '+1 (555) 890-1234', shippingAddress: { name: 'Jennifer White', street: '147 Spruce Court', city: 'Boston', state: 'MA', zip: '02101', country: 'United States' }, items: [{ name: 'Heavy-Duty Corrugated Shipping Box 12×10×8"', price: 34.99, quantity: 1, image: 'https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=400&auto=format&fit=crop&q=80' }], subtotal: 34.99, shipping: 9.99, tax: 2.80, total: 47.78, status: 'pending', paymentStatus: 'pending', createdAt: new Date(Date.now() - 1000*60*15).toISOString(), notes: '', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*15).toISOString(), note: 'Order placed' }] },
+      { _id: '8', orderNumber: 'SE-1745672345-008', customerEmail: 'david.martinez@gmail.com', customerPhone: '+1 (555) 901-2345', shippingAddress: { name: 'David Martinez', street: '258 Willow Avenue', city: 'Phoenix', state: 'AZ', zip: '85001', country: 'United States' }, items: [{ name: 'Industrial Packing Tape 2" × 110 Yds', price: 24.99, quantity: 6, image: 'https://images.unsplash.com/photo-1635405446898-1ac0b2b63f0a?w=400&auto=format&fit=crop&q=80' }], subtotal: 149.94, shipping: 0, tax: 12.00, total: 161.94, status: 'pending', paymentStatus: 'pending', createdAt: new Date(Date.now() - 1000*60*45).toISOString(), notes: 'Bulk order for our shipping department', statusHistory: [{ status: 'pending', changedAt: new Date(Date.now() - 1000*60*45).toISOString(), note: 'Order placed' }] },
+      { _id: '9', orderNumber: 'SE-1745672345-009', customerEmail: 'amanda.garcia@gmail.com', customerPhone: '+1 (555) 012-3456', shippingAddress: { name: 'Amanda Garcia', street: '369 Hickory Road', city: 'Denver', state: 'CO', zip: '80201', country: 'United States' }, items: [{ name: 'Poly Bubble Mailers 6×9" — Pack of 50', price: 19.99, quantity: 2, image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=400&auto=format&fit=crop&q=80' }], subtotal: 39.98, shipping: 9.99, tax: 3.20, total: 53.17, status: 'confirmed', paymentStatus: 'paid', createdAt: new Date(Date.now() - 1000*60*60*8).toISOString(), confirmedAt: new Date(Date.now() - 1000*60*60*7).toISOString(), notes: '', statusHistory: [{ status: 'confirmed', changedAt: new Date(Date.now() - 1000*60*60*7).toISOString(), note: 'Confirmed' }] },
+      { _id: '10', orderNumber: 'SE-1745672345-010', customerEmail: 'chris.anderson@gmail.com', customerPhone: '+1 (555) 123-4567', shippingAddress: { name: 'Chris Anderson', street: '741 Magnolia Street', city: 'Atlanta', state: 'GA', zip: '30301', country: 'United States' }, items: [{ name: 'Large Bubble Wrap Roll 12" × 100 Ft', price: 21.99, quantity: 1, image: 'https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=400&auto=format&fit=crop&q=80' }], subtotal: 21.99, shipping: 9.99, tax: 1.76, total: 33.74, status: 'delivered', paymentStatus: 'paid', createdAt: new Date(Date.now() - 1000*60*60*24*5).toISOString(), deliveredAt: new Date(Date.now() - 1000*60*60*24*2).toISOString(), notes: '', statusHistory: [{ status: 'delivered', changedAt: new Date(Date.now() - 1000*60*60*24*2).toISOString(), note: 'Delivered' }] }
+    ];
+
+    let products = [
+      { _id: 'p1', name: 'Heavy-Duty Corrugated Shipping Box 12×10×8"', description: 'Strong, double-walled corrugated boxes', category: 'boxes', price: 34.99, oldPrice: 42.99, stock: 150, rating: 5, reviews: 142, badge: 'new-badge', badgeText: 'New', image: 'https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=400&auto=format&fit=crop&q=80', active: true, featured: true },
+      { _id: 'p2', name: 'Poly Bubble Mailers 6×9" — Pack of 50', description: 'Lightweight bubble mailers', category: 'mailers', price: 19.99, stock: 300, rating: 5, reviews: 289, badge: '', badgeText: 'Best Seller', image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=400&auto=format&fit=crop&q=80', active: true, featured: true },
+      { _id: 'p3', name: 'Industrial Packing Tape 2" × 110 Yds — 6 Rolls', description: 'Strong clear packing tape', category: 'tape', price: 24.99, stock: 200, rating: 4, reviews: 97, image: 'https://images.unsplash.com/photo-1635405446898-1ac0b2b63f0a?w=400&auto=format&fit=crop&q=80', active: true, featured: false },
+      { _id: 'p4', name: 'Large Bubble Wrap Roll 12" × 100 Ft', description: 'Premium bubble wrap', category: 'protection', price: 21.99, oldPrice: 29.99, stock: 8, rating: 5, reviews: 203, badge: 'sale', badgeText: 'Sale', image: 'https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=400&auto=format&fit=crop&q=80', active: true, featured: false },
+      { _id: 'p5', name: 'Flat-Rate Priority Shipping Boxes — Pack of 25', description: 'USPS-compatible boxes', category: 'boxes', price: 39.99, stock: 80, rating: 5, reviews: 311, image: 'https://images.unsplash.com/photo-1586528116022-aeda1700e5b3?w=400&auto=format&fit=crop&q=80', active: true, featured: false },
+      { _id: 'p6', name: 'Kraft Padded Mailers 9.5×14.5" — Pack of 25', description: 'Eco-friendly kraft mailers', category: 'mailers', price: 27.99, stock: 120, rating: 4, reviews: 55, badge: 'new-badge', badgeText: 'New', image: 'https://images.unsplash.com/photo-1595246140961-2ebe9ab1cdb3?w=400&auto=format&fit=crop&q=80', active: true, featured: false },
+      { _id: 'p7', name: 'Thermal Shipping Labels 4×6" — 500 Count', description: 'Self-adhesive thermal labels', category: 'tape', price: 16.99, stock: 250, rating: 5, reviews: 178, image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&auto=format&fit=crop&q=80', active: false, featured: false },
+      { _id: 'p8', name: 'Foam Packing Peanuts 14 Cu Ft Bag', description: 'Lightweight foam peanuts', category: 'protection', price: 26.99, oldPrice: 35.00, stock: 60, rating: 4, reviews: 88, badge: 'sale', badgeText: 'Sale', image: 'https://images.unsplash.com/photo-1607083204963-cb94a4bb527c?w=400&auto=format&fit=crop&q=80', active: true, featured: false }
+    ];
+
+    let contacts = [
+      { _id: 'c1', firstName: 'Jessica', lastName: 'Martinez', email: 'jessica.m@startup.com', phone: '+1 (555) 111-2222', service: 'Storage & Warehousing', orderVolume: '500-2,000 orders/month', message: 'Hi! We\'re a growing eCommerce brand looking for a 3PL partner. We currently ship 800 orders/month and need help scaling. Can we schedule a call this week?', status: 'new', createdAt: new Date(Date.now() - 1000*60*15).toISOString() },
+      { _id: 'c2', firstName: 'Tom', lastName: 'Anderson', email: 'tom@bestproducts.com', phone: '+1 (555) 222-3333', service: 'Pick, Pack & Ship', orderVolume: '2,000-10,000 orders/month', message: 'Looking for fulfillment partner. We do 5,000 orders monthly. Need same-day shipping capability. What are your rates?', status: 'new', createdAt: new Date(Date.now() - 1000*60*60*2).toISOString() },
+      { _id: 'c3', firstName: 'Rachel', lastName: 'Lee', email: 'rachel@petlux.com', phone: '+1 (555) 333-4444', service: 'Returns Handling', orderVolume: '100-500 orders/month', message: 'Our returns process is a mess. Customers complain about slow refunds. Can your branded returns portal help?', status: 'new', createdAt: new Date(Date.now() - 1000*60*60*4).toISOString() },
+      { _id: 'c4', firstName: 'Kevin', lastName: 'Patel', email: 'kevin@techgear.io', phone: '+1 (555) 444-5555', service: 'Full 3PL Partnership', orderVolume: '10,000+ orders/month', message: 'We\'re moving from another 3PL. Their accuracy is terrible (only 92%). I see you guarantee 99.8%. Let\'s talk!', status: 'contacted', createdAt: new Date(Date.now() - 1000*60*60*24).toISOString() },
+      { _id: 'c5', firstName: 'Sophia', lastName: 'Williams', email: 'sophia@boutique.shop', phone: '+1 (555) 555-6666', service: 'Storage & Warehousing', orderVolume: 'Under 100 orders/month', message: 'Just starting out. Do you offer plans for small businesses? Currently shipping from my garage and need to scale up.', status: 'converted', createdAt: new Date(Date.now() - 1000*60*60*24*3).toISOString() },
+      { _id: 'c6', firstName: 'Brian', lastName: 'Cooper', email: 'brian@oldtech.com', phone: '+1 (555) 666-7777', service: 'Pick, Pack & Ship', orderVolume: '100-500 orders/month', message: 'What\'s your minimum monthly volume?', status: 'closed', createdAt: new Date(Date.now() - 1000*60*60*24*7).toISOString() }
+    ];
+
+    let newsletter = [
+      { _id: 'n1', email: 'subscriber1@gmail.com', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24).toISOString() },
+      { _id: 'n2', email: 'subscriber2@yahoo.com', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24*2).toISOString() },
+      { _id: 'n3', email: 'subscriber3@outlook.com', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24*3).toISOString() },
+      { _id: 'n4', email: 'business@company.com', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24*5).toISOString() },
+      { _id: 'n5', email: 'logistics@brand.io', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24*7).toISOString() },
+      { _id: 'n6', email: 'founder@ecom.shop', subscribed: true, createdAt: new Date(Date.now() - 1000*60*60*24*10).toISOString() },
+      { _id: 'n7', email: 'oldsubscriber@email.com', subscribed: false, createdAt: new Date(Date.now() - 1000*60*60*24*30).toISOString() }
+    ];
+
+    /* ============================================================
+       STATE
+    ============================================================ */
+    let currentPage = 'dashboard';
+    let editingOrderId = null;
+    let editingProductId = null;
+    let editingContactId = null;
+
+    /* ============================================================
+       LOGIN
+    ============================================================ */
+    function handleLogin(e) {
+      e.preventDefault();
+      showAdminApp();
+      toast('🎉 Welcome to Demo Mode!', 'success');
+    }
+
+    function logout() {
+      if (!confirm('Log out of demo?')) return;
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('admin-container').classList.remove('active');
+    }
+
+    function showAdminApp() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-container').classList.add('active');
+      navigateTo('dashboard', document.querySelectorAll('.nav-item')[0]);
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    function navigateTo(page, navEl) {
+      currentPage = page;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (navEl) navEl.classList.add('active');
+      document.querySelectorAll('.page-section').forEach(el => el.style.display = 'none');
+      document.getElementById('page-' + page).style.display = 'block';
+      document.getElementById('page-title').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+      
+      if (page === 'dashboard') renderDashboard();
+      else if (page === 'orders') renderOrders();
+      else if (page === 'products') renderProducts();
+      else if (page === 'contacts') renderContacts();
+      else if (page === 'newsletter') renderNewsletter();
+
+      if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function refreshData() {
+      navigateTo(currentPage, document.querySelector('.nav-item.active'));
+      toast('🔄 Data refreshed', 'success');
+    }
+
+    /* ============================================================
+       DASHBOARD
+    ============================================================ */
+    function renderDashboard() {
+      const fmt = n => '$' + (n || 0).toFixed(2);
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfWeek = new Date(now); startOfWeek.setDate(now.getDate() - 7);
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const ordersToday = orders.filter(o => new Date(o.createdAt) >= startOfDay).length;
+      const ordersWeek = orders.filter(o => new Date(o.createdAt) >= startOfWeek).length;
+      const ordersMonth = orders.filter(o => new Date(o.createdAt) >= startOfMonth).length;
+      const pendingCount = orders.filter(o => o.status === 'pending').length;
+      const deliveredCount = orders.filter(o => o.status === 'delivered').length;
+      const newContactsCount = contacts.filter(c => c.status === 'new').length;
+
+      const calcRevenue = (since) => orders.filter(o => o.status !== 'cancelled' && (!since || new Date(o.createdAt) >= since)).reduce((s, o) => s + o.total, 0);
+      const revAll = calcRevenue();
+      const revToday = calcRevenue(startOfDay);
+      const revWeek = calcRevenue(startOfWeek);
+      const revMonth = calcRevenue(startOfMonth);
+
+      // Charts
+      const ordersChart = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now); d.setDate(now.getDate() - i); d.setHours(0,0,0,0);
+        const dEnd = new Date(d); dEnd.setHours(23,59,59,999);
+        const dayOrders = orders.filter(o => { const od = new Date(o.createdAt); return od >= d && od <= dEnd; });
+        ordersChart.push({ date: d.toLocaleDateString('en-US', { weekday: 'short' }), orders: dayOrders.length, revenue: dayOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0) });
+      }
+      // Add some variance for demo
+      ordersChart[2].orders = 4; ordersChart[2].revenue = 234.56;
+      ordersChart[3].orders = 7; ordersChart[3].revenue = 489.32;
+      ordersChart[4].orders = 5; ordersChart[4].revenue = 312.45;
+      ordersChart[5].orders = 9; ordersChart[5].revenue = 678.91;
+
+      const statusChart = [
+        { status: 'Pending', count: orders.filter(o => o.status === 'pending').length, color: '#F59E0B' },
+        { status: 'Confirmed', count: orders.filter(o => o.status === 'confirmed').length, color: '#3B82F6' },
+        { status: 'Shipped', count: orders.filter(o => o.status === 'shipped').length, color: '#8B5CF6' },
+        { status: 'Delivered', count: orders.filter(o => o.status === 'delivered').length, color: '#10B981' },
+        { status: 'Cancelled', count: orders.filter(o => o.status === 'cancelled').length, color: '#EF4444' }
+      ];
+
+      const maxOrders = Math.max(...ordersChart.map(c => c.orders), 1);
+      const totalStatuses = statusChart.reduce((s, x) => s + x.count, 0) || 1;
+      const ordersChartBars = ordersChart.map(c => `<div class="chart-bar" style="height:${(c.orders/maxOrders)*100}%"><span class="bar-tooltip">${c.orders} orders · ${fmt(c.revenue)}</span></div>`).join('');
+      const ordersChartLabels = ordersChart.map(c => `<span>${c.date}</span>`).join('');
+      const statusBars = statusChart.map(s => `<div class="status-item"><div class="status-info"><div style="display:flex;justify-content:space-between;align-items:center"><span class="sname">${s.status}</span><span class="scount">${s.count}</span></div><div class="status-bar-wrap"><div class="status-bar" style="width:${(s.count/totalStatuses)*100}%;background:${s.color}"></div></div></div></div>`).join('');
+
+      // Top products
+      const productSales = {};
+      orders.filter(o => o.status !== 'cancelled').forEach(o => {
+        o.items.forEach(i => {
+          if (!productSales[i.name]) productSales[i.name] = { sold: 0, revenue: 0 };
+          productSales[i.name].sold += i.quantity;
+          productSales[i.name].revenue += i.price * i.quantity;
+        });
+      });
+      const topProducts = Object.entries(productSales).map(([name, data]) => ({ name, ...data })).sort((a,b) => b.sold - a.sold).slice(0, 5);
+
+      const recentOrders = [...orders].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+      const recentContacts = [...contacts].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+      const recentOrdersHtml = recentOrders.map(o => `
+        <div class="list-row" onclick="viewOrder('${o._id}')" style="cursor:pointer">
+          <div class="row-info">
+            <div class="row-name">${o.shippingAddress.name}</div>
+            <div class="row-meta">${o.orderNumber} · ${formatDate(o.createdAt)}</div>
+          </div>
+          <span class="badge-pill badge-${o.status}">${o.status}</span>
+          <div class="row-amount">${fmt(o.total)}</div>
+        </div>
+      `).join('');
+
+      const recentContactsHtml = recentContacts.map(c => `
+        <div class="list-row" onclick="viewContact('${c._id}')" style="cursor:pointer">
+          <div class="row-info">
+            <div class="row-name">${c.firstName} ${c.lastName}</div>
+            <div class="row-meta">${c.email} · ${formatDate(c.createdAt)}</div>
+          </div>
+          <span class="badge-pill badge-${c.status}">${c.status}</span>
+        </div>
+      `).join('');
+
+      const topProductsHtml = topProducts.map((p, i) => `
+        <div class="list-row">
+          <div style="font-family:var(--font-display);font-weight:700;color:var(--teal);font-size:18px;width:24px">#${i+1}</div>
+          <div class="row-info">
+            <div class="row-name">${p.name}</div>
+            <div class="row-meta">${p.sold} sold · ${fmt(p.revenue)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('page-dashboard').innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Today's Orders</div>
+            <div class="stat-value">${ordersToday}</div>
+            <div class="stat-meta">${ordersWeek} this week · ${ordersMonth} this month</div>
+            <div class="stat-icon-wrap">📦</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Today's Revenue</div>
+            <div class="stat-value">${fmt(revToday)}</div>
+            <div class="stat-meta">${fmt(revWeek)} this week</div>
+            <div class="stat-icon-wrap" style="background:#D1FAE5;color:#065F46">💰</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value">${pendingCount}</div>
+            <div class="stat-meta">Need confirmation</div>
+            <div class="stat-icon-wrap" style="background:#FEF3C7;color:#92400E">⏳</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-label">New Contacts</div>
+            <div class="stat-value">${newContactsCount}</div>
+            <div class="stat-meta">${contacts.length} total</div>
+            <div class="stat-icon-wrap" style="background:#DBEAFE;color:#1E40AF">📞</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">All Time Revenue</div>
+            <div class="stat-value">${fmt(revAll)}</div>
+            <div class="stat-meta">${orders.length} total orders</div>
+            <div class="stat-icon-wrap">📈</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Products</div>
+            <div class="stat-value">${products.filter(p => p.active).length}/${products.length}</div>
+            <div class="stat-meta">${products.filter(p => p.stock === 0).length} out of stock</div>
+            <div class="stat-icon-wrap">🛍️</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Newsletter Subs</div>
+            <div class="stat-value">${newsletter.filter(n => n.subscribed).length}</div>
+            <div class="stat-meta">Total subscribers</div>
+            <div class="stat-icon-wrap">📧</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value">${deliveredCount}</div>
+            <div class="stat-meta">Completed orders</div>
+            <div class="stat-icon-wrap" style="background:#D1FAE5;color:#065F46">✅</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>📊 Orders - Last 7 Days</h3>
+            <div class="chart-bars">${ordersChartBars}</div>
+            <div class="chart-labels">${ordersChartLabels}</div>
+          </div>
+          <div class="chart-card">
+            <h3>🎯 Order Status</h3>
+            <div class="status-list">${statusBars}</div>
+          </div>
+        </div>
+
+        <div class="list-grid">
+          <div class="list-card">
+            <h3>📦 Recent Orders <a onclick="navigateTo('orders', document.querySelectorAll('.nav-item')[1])">View all →</a></h3>
+            ${recentOrdersHtml}
+          </div>
+          <div class="list-card">
+            <h3>📞 Recent Contacts <a onclick="navigateTo('contacts', document.querySelectorAll('.nav-item')[3])">View all →</a></h3>
+            ${recentContactsHtml}
+          </div>
+        </div>
+
+        <div class="list-grid" style="margin-top:20px">
+          <div class="list-card" style="grid-column:span 2">
+            <h3>🏆 Top Selling Products</h3>
+            ${topProductsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       ORDERS
+    ============================================================ */
+    function renderOrders() {
+      const status = document.getElementById('orders-filter')?.value || 'all';
+      const search = (document.getElementById('orders-search')?.value || '').toLowerCase();
+      let filtered = [...orders];
+      if (status !== 'all') filtered = filtered.filter(o => o.status === status);
+      if (search) filtered = filtered.filter(o => o.orderNumber.toLowerCase().includes(search) || o.customerEmail.toLowerCase().includes(search) || o.shippingAddress.name.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        document.getElementById('orders-content').innerHTML = '<div class="data-table"><div class="empty-state"><div class="empty-state-icon">📭</div><p>No orders found</p></div></div>';
+        return;
+      }
+
+      const fmt = n => '$' + (n || 0).toFixed(2);
+      const rows = filtered.map(o => `
+        <tr onclick="viewOrder('${o._id}')">
+          <td><span class="order-num">${o.orderNumber}</span></td>
+          <td>${o.shippingAddress.name}</td>
+          <td>${o.customerEmail}</td>
+          <td>${o.items.length} items</td>
+          <td class="table-amount">${fmt(o.total)}</td>
+          <td><span class="badge-pill badge-${o.status}">${o.status}</span></td>
+          <td>${formatDate(o.createdAt)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('orders-content').innerHTML = `
+        <div class="data-table"><div class="table-wrapper"><table>
+          <thead><tr><th>Order #</th><th>Customer</th><th>Email</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function viewOrder(id) {
+      const o = orders.find(x => x._id === id);
+      if (!o) return;
+      editingOrderId = id;
+      const fmt = n => '$' + (n || 0).toFixed(2);
+      const itemsHtml = o.items.map(i => `
+        <div class="order-item-row">
+          <img src="${i.image}" alt="">
+          <div class="iname">${i.name}</div>
+          <span class="iqty">×${i.quantity}</span>
+          <span class="iprice">${fmt(i.price * i.quantity)}</span>
+        </div>
+      `).join('');
+      const historyHtml = (o.statusHistory || []).slice().reverse().map(h => `
+        <div class="history-item">
+          <div class="htime">${formatDate(h.changedAt, true)}</div>
+          <div><strong>${h.status}</strong> - ${h.note || ''}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('order-modal-title').textContent = `Order ${o.orderNumber}`;
+      document.getElementById('order-modal-body').innerHTML = `
+        <div class="order-detail-grid">
+          <div>
+            <div class="detail-section">
+              <h4>Items</h4>
+              <div class="order-items-list">${itemsHtml}
+                <div class="order-item-row total-row"><div style="flex:1">Total</div><span>${fmt(o.total)}</span></div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin-top:8px">Subtotal: ${fmt(o.subtotal)} · Shipping: ${fmt(o.shipping)} · Tax: ${fmt(o.tax)}</p>
+            </div>
+            <div class="detail-section">
+              <h4>Customer</h4>
+              <p><strong>${o.shippingAddress.name}</strong></p>
+              <p>📧 <a href="mailto:${o.customerEmail}" style="color:var(--teal)">${o.customerEmail}</a></p>
+              <p>📞 ${o.customerPhone}</p>
+            </div>
+            <div class="detail-section">
+              <h4>Shipping Address</h4>
+              <p>${o.shippingAddress.street}<br>${o.shippingAddress.city}, ${o.shippingAddress.state} ${o.shippingAddress.zip}<br>${o.shippingAddress.country}</p>
+            </div>
+            ${o.notes ? `<div class="detail-section"><h4>Customer Notes</h4><p>${o.notes}</p></div>` : ''}
+            ${o.cancelReason ? `<div class="detail-section"><h4>Cancellation Reason</h4><p style="color:var(--danger)">${o.cancelReason}</p></div>` : ''}
+            ${o.trackingNumber ? `<div class="detail-section"><h4>Tracking #</h4><p style="font-family:monospace">${o.trackingNumber}</p></div>` : ''}
+          </div>
+          <div>
+            <div class="detail-section">
+              <h4>Order Info</h4>
+              <p>Date: ${formatDate(o.createdAt, true)}</p>
+              <p>Status: <span class="badge-pill badge-${o.status}">${o.status}</span></p>
+              <p>Payment: ${o.paymentStatus}</p>
+            </div>
+            <div class="detail-section">
+              <h4>Update Status</h4>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${o.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="updateOrderStatus('confirmed')">✅ Confirm Order</button>` : ''}
+                ${o.status === 'confirmed' ? `<button class="btn btn-primary btn-sm" onclick="markShipped()">🚚 Mark as Shipped</button>` : ''}
+                ${o.status === 'shipped' ? `<button class="btn btn-success btn-sm" onclick="updateOrderStatus('delivered')">📦 Mark as Delivered</button>` : ''}
+                ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder()">❌ Cancel Order</button>` : ''}
+              </div>
+            </div>
+            <div class="detail-section">
+              <h4>Internal Notes (Admin Only)</h4>
+              <textarea id="internal-notes" rows="3" placeholder="Add private notes...">${o.internalNotes || ''}</textarea>
+              <button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="saveInternalNotes()">💾 Save Notes</button>
+            </div>
+            <div class="detail-section">
+              <h4>Status History</h4>
+              <div class="status-history">${historyHtml || '<p style="font-size:12px;color:var(--muted);text-align:center">No history yet</p>'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('order-modal');
+    }
+
+    function updateOrderStatus(status, extra = {}) {
+      const o = orders.find(x => x._id === editingOrderId);
+      if (!o) return;
+      o.status = status;
+      if (status === 'confirmed') o.confirmedAt = new Date().toISOString();
+      if (status === 'shipped') { o.shippedAt = new Date().toISOString(); if (extra.trackingNumber) o.trackingNumber = extra.trackingNumber; }
+      if (status === 'delivered') o.deliveredAt = new Date().toISOString();
+      if (status === 'cancelled') { o.cancelledAt = new Date().toISOString(); o.cancelReason = extra.cancelReason; }
+      o.statusHistory = o.statusHistory || [];
+      o.statusHistory.push({ status, changedAt: new Date().toISOString(), note: extra.note || `Status changed to ${status}` });
+
+      toast(`✅ Order ${status} (DEMO - email would be sent in real version)`, 'success');
+      closeModal('order-modal');
+      renderOrders();
+    }
+
+    function markShipped() {
+      const trackingNumber = prompt('Enter tracking number (or leave empty):');
+      updateOrderStatus('shipped', { trackingNumber: trackingNumber || '' });
+    }
+
+    function cancelOrder() {
+      const cancelReason = prompt('Why are you cancelling? (required, will be emailed to customer)');
+      if (!cancelReason || cancelReason.trim() === '') { toast('Cancellation reason is required', 'warning'); return; }
+      if (!confirm('Cancel this order? Customer will be notified.')) return;
+      updateOrderStatus('cancelled', { cancelReason });
+    }
+
+    function saveInternalNotes() {
+      const o = orders.find(x => x._id === editingOrderId);
+      if (o) o.internalNotes = document.getElementById('internal-notes').value;
+      toast('💾 Notes saved (DEMO)', 'success');
+    }
+
+    /* ============================================================
+       PRODUCTS
+    ============================================================ */
+    function renderProducts() {
+      const cat = document.getElementById('products-filter')?.value || 'all';
+      const status = document.getElementById('products-status-filter')?.value || 'all';
+      const search = (document.getElementById('products-search')?.value || '').toLowerCase();
+      let filtered = [...products];
+      if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
+      if (status !== 'all') filtered = filtered.filter(p => String(p.active) === status);
+      if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        document.getElementById('products-content').innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>No products found</p></div>';
+        return;
+      }
+
+      const fmt = n => '$' + (n || 0).toFixed(2);
+      const cards = filtered.map(p => `
+        <div class="admin-product-card ${!p.active ? 'inactive' : ''}">
+          <div class="apc-img">
+            <img src="${p.image}" alt="${p.name}">
+            <span class="apc-status badge-pill ${p.active ? 'badge-active' : 'badge-inactive'}">${p.active ? 'Active' : 'Inactive'}</span>
+          </div>
+          <div class="apc-info">
+            <div class="apc-cat">${p.category}</div>
+            <div class="apc-name">${p.name}</div>
+            <div class="apc-meta">
+              <span class="apc-stock ${p.stock < 10 ? 'low' : ''}">${p.stock < 10 ? '⚠️' : '📦'} ${p.stock} in stock</span>
+              <span>⭐ ${p.rating}/5</span>
+            </div>
+            <div class="apc-price">${p.oldPrice ? `<span style="text-decoration:line-through;font-size:13px;color:var(--muted)">${fmt(p.oldPrice)}</span> ` : ''}${fmt(p.price)}</div>
+          </div>
+          <div class="apc-actions">
+            <button class="btn btn-outline btn-sm" onclick="editProduct('${p._id}')">✏️ Edit</button>
+            <button class="btn ${p.active ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleProduct('${p._id}')">${p.active ? '⛔' : '✅'}</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('products-content').innerHTML = `<div class="products-grid-admin">${cards}</div>`;
+    }
+
+    function openProductModal(p = null) {
+      editingProductId = p ? p._id : null;
+      document.getElementById('product-modal-title').textContent = p ? 'Edit Product' : 'Add Product';
+      document.getElementById('prod-id').value = p?._id || '';
+      document.getElementById('prod-name').value = p?.name || '';
+      document.getElementById('prod-desc').value = p?.description || '';
+      document.getElementById('prod-price').value = p?.price || '';
+      document.getElementById('prod-oldprice').value = p?.oldPrice || '';
+      document.getElementById('prod-stock').value = p?.stock ?? 100;
+      document.getElementById('prod-category').value = p?.category || '';
+      document.getElementById('prod-badge').value = p?.badge || '';
+      document.getElementById('prod-badgetext').value = p?.badgeText || '';
+      document.getElementById('prod-image').value = p?.image || '';
+      document.getElementById('prod-active').value = p ? String(p.active) : 'true';
+      document.getElementById('prod-featured').value = p ? String(p.featured) : 'false';
+      document.getElementById('prod-delete-btn').style.display = p ? 'inline-flex' : 'none';
+      openModal('product-modal');
+    }
+
+    function editProduct(id) {
+      const p = products.find(x => x._id === id);
+      if (p) openProductModal(p);
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('prod-name').value,
+        description: document.getElementById('prod-desc').value,
+        price: Number(document.getElementById('prod-price').value),
+        oldPrice: Number(document.getElementById('prod-oldprice').value) || undefined,
+        stock: Number(document.getElementById('prod-stock').value),
+        category: document.getElementById('prod-category').value,
+        badge: document.getElementById('prod-badge').value,
+        badgeText: document.getElementById('prod-badgetext').value,
+        image: document.getElementById('prod-image').value,
+        active: document.getElementById('prod-active').value === 'true',
+        featured: document.getElementById('prod-featured').value === 'true',
+        rating: 5, reviews: 0
+      };
+      if (editingProductId) {
+        const idx = products.findIndex(p => p._id === editingProductId);
+        if (idx !== -1) products[idx] = { ...products[idx], ...data };
+        toast('✅ Product updated', 'success');
+      } else {
+        data._id = 'p' + (products.length + 100);
+        products.unshift(data);
+        toast('✅ Product created', 'success');
+      }
+      closeModal('product-modal');
+      renderProducts();
+    }
+
+    function toggleProduct(id) {
+      const p = products.find(x => x._id === id);
+      if (p) p.active = !p.active;
+      toast(`✅ Product ${p.active ? 'activated' : 'deactivated'}`, 'success');
+      renderProducts();
+    }
+
+    function deleteProduct() {
+      if (!confirm('Delete this product permanently?')) return;
+      products = products.filter(p => p._id !== editingProductId);
+      toast('🗑️ Product deleted', 'success');
+      closeModal('product-modal');
+      renderProducts();
+    }
+
+    /* ============================================================
+       CONTACTS
+    ============================================================ */
+    function renderContacts() {
+      const status = document.getElementById('contacts-filter')?.value || 'all';
+      const search = (document.getElementById('contacts-search')?.value || '').toLowerCase();
+      let filtered = [...contacts];
+      if (status !== 'all') filtered = filtered.filter(c => c.status === status);
+      if (search) filtered = filtered.filter(c => c.firstName.toLowerCase().includes(search) || c.lastName.toLowerCase().includes(search) || c.email.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        document.getElementById('contacts-content').innerHTML = '<div class="data-table"><div class="empty-state"><div class="empty-state-icon">📭</div><p>No contacts found</p></div></div>';
+        return;
+      }
+
+      const rows = filtered.map(c => `
+        <tr onclick="viewContact('${c._id}')">
+          <td><strong>${c.firstName} ${c.lastName}</strong></td>
+          <td>${c.email}</td>
+          <td>${c.phone || '-'}</td>
+          <td>${c.service || '-'}</td>
+          <td><span class="badge-pill badge-${c.status}">${c.status}</span></td>
+          <td>${formatDate(c.createdAt)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('contacts-content').innerHTML = `
+        <div class="data-table"><div class="table-wrapper"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Service</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function viewContact(id) {
+      const c = contacts.find(x => x._id === id);
+      if (!c) return;
+      editingContactId = id;
+      document.getElementById('contact-modal-body').innerHTML = `
+        <div class="detail-section">
+          <h4>Contact Info</h4>
+          <p><strong>${c.firstName} ${c.lastName}</strong></p>
+          <p>📧 <a href="mailto:${c.email}" style="color:var(--teal)">${c.email}</a></p>
+          <p>📞 ${c.phone || 'Not provided'}</p>
+          <p>📅 ${formatDate(c.createdAt, true)}</p>
+        </div>
+        <div class="detail-section">
+          <h4>Inquiry Details</h4>
+          <p><strong>Service:</strong> ${c.service || 'Not specified'}</p>
+          <p><strong>Order Volume:</strong> ${c.orderVolume || 'Not specified'}</p>
+        </div>
+        <div class="detail-section">
+          <h4>Message</h4>
+          <p style="background:var(--off-white);padding:12px;border-radius:8px;white-space:pre-wrap">${c.message}</p>
+        </div>
+        <div class="detail-section">
+          <h4>Update Status</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" onclick="updateContactStatus('contacted')">📞 Mark as Contacted</button>
+            <button class="btn btn-sm btn-success" onclick="updateContactStatus('converted')">✅ Mark as Converted</button>
+            <button class="btn btn-sm btn-outline" onclick="updateContactStatus('closed')">🔒 Mark as Closed</button>
+          </div>
+        </div>
+        <div class="detail-section" style="text-align:right">
+          <a href="mailto:${c.email}" class="btn btn-primary btn-sm">✉️ Reply via Email</a>
+          <button class="btn btn-danger btn-sm" onclick="deleteContact()">🗑️ Delete</button>
+        </div>
+      `;
+      openModal('contact-modal');
+    }
+
+    function updateContactStatus(status) {
+      const c = contacts.find(x => x._id === editingContactId);
+      if (c) c.status = status;
+      toast(`✅ Marked as ${status}`, 'success');
+      closeModal('contact-modal');
+      renderContacts();
+    }
+
+    function deleteContact() {
+      if (!confirm('Delete this contact?')) return;
+      contacts = contacts.filter(c => c._id !== editingContactId);
+      toast('🗑️ Deleted', 'success');
+      closeModal('contact-modal');
+      renderContacts();
+    }
+
+    /* ============================================================
+       NEWSLETTER
+    ============================================================ */
+    function renderNewsletter() {
+      const subs = newsletter;
+      if (subs.length === 0) {
+        document.getElementById('newsletter-content').innerHTML = '<div class="data-table"><div class="empty-state"><div class="empty-state-icon">📧</div><p>No subscribers yet</p></div></div>';
+        return;
+      }
+      const allEmails = subs.filter(s => s.subscribed).map(s => s.email).join(', ');
+      const rows = subs.map(s => `
+        <tr>
+          <td>${s.email}</td>
+          <td>${s.subscribed ? '✅ Active' : '⛔ Unsubscribed'}</td>
+          <td>${formatDate(s.createdAt)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteSubscriber('${s._id}')">🗑️</button></td>
+        </tr>
+      `).join('');
+      document.getElementById('newsletter-content').innerHTML = `
+        <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="copyEmails()">📋 Copy All Active Emails (${subs.filter(s => s.subscribed).length})</button>
+          <span style="color:var(--muted);font-size:13px;align-self:center">Total: <strong>${subs.length}</strong> · Active: <strong>${subs.filter(s => s.subscribed).length}</strong></span>
+        </div>
+        <div class="data-table"><div class="table-wrapper"><table>
+          <thead><tr><th>Email</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function copyEmails() {
+      const emails = newsletter.filter(s => s.subscribed).map(s => s.email).join(', ');
+      navigator.clipboard.writeText(emails).then(() => toast('📋 Emails copied!', 'success')).catch(() => toast('Could not copy', 'error'));
+    }
+
+    function deleteSubscriber(id) {
+      if (!confirm('Remove this subscriber?')) return;
+      newsletter = newsletter.filter(n => n._id !== id);
+      toast('🗑️ Removed', 'success');
+      renderNewsletter();
+    }
+
+    /* ============================================================
+       UTILITIES
+    ============================================================ */
+    function formatDate(dateStr, full = false) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      if (full) return d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+      const now = new Date();
+      const diff = (now - d) / 1000;
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+      if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+      if (diff < 604800) return Math.floor(diff/86400) + 'd ago';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function toast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type;
+      setTimeout(() => t.classList.add('show'), 10);
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    function showDemoInfo() {
+      alert(`🎮 DEMO MODE - What you can do:
+
+✅ Click LOGIN to enter (auto-filled credentials)
+✅ Browse the DASHBOARD with charts and stats
+✅ Click any ORDER to see full details
+✅ Try CONFIRMING a pending order
+✅ Try MARKING SHIPPED with tracking number
+✅ Try CANCELLING with reason
+✅ ADD a new PRODUCT
+✅ EDIT existing products
+✅ TOGGLE products active/inactive
+✅ View CONTACT submissions
+✅ MANAGE newsletter subscribers
+✅ Test on MOBILE (resize browser or use phone)
+
+⚠️ Note: Changes are not saved (no backend yet).
+   Refresh the page to reset all data.
+
+Have fun exploring! 🚀`);
+    }
+  </script>
+</body>
+</html>
